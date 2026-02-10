@@ -10,12 +10,13 @@ def get_research_topic(messages: List[AnyMessage]) -> str:
     if len(messages) == 1:
         research_topic = messages[-1].content
     else:
-        research_topic = ""
+        parts = []
         for message in messages:
             if isinstance(message, HumanMessage):
-                research_topic += f"User: {message.content}\n"
+                parts.append(f"User: {message.content}\n")
             elif isinstance(message, AIMessage):
-                research_topic += f"Assistant: {message.content}\n"
+                parts.append(f"Assistant: {message.content}\n")
+        research_topic = "".join(parts)
     return research_topic
 
 
@@ -64,9 +65,12 @@ def insert_citation_markers(text, citations_list):
         # but since we iterate from the end, they remain valid for insertion
         # relative to the parts of the string already processed.
         end_idx = citation_info["end_index"]
-        marker_to_insert = ""
-        for segment in citation_info["segments"]:
-            marker_to_insert += f" [{segment['label']}]({segment['short_url']})"
+        marker_to_insert = "".join(
+            [
+                f" [{segment['label']}]({segment['short_url']})"
+                for segment in citation_info["segments"]
+            ]
+        )
         # Insert the citation marker at the original end_idx position
         modified_text = (
             modified_text[:end_idx] + marker_to_insert + modified_text[end_idx:]
